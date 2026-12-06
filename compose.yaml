@@ -1,0 +1,16 @@
+# ローカルで動作確認するための依存サービス(開発環境ガイド 4章)。
+# - make deps-up で起動し、make deps-down で停止する。
+# - イメージのタグは training-pfe-workshop の versions.env に合わせる。
+# - ポートは 127.0.0.1 にだけ公開する(サーバーの外からは接続できない)。
+name: loan-portal-deps
+
+services:
+  wiremock:
+    # バックエンド 3 サービスの API の模擬。スタブは dev/wiremock/mappings/ に置く。
+    # パスの先頭でサービスを分ける(/loan-application/...、/loan-status/...、/loan-notification/...)。
+    # versions.env の WIREMOCK_VERSION(healthcheck はイメージに定義されている)
+    image: docker.io/wiremock/wiremock:3.13.2
+    ports:
+      - "127.0.0.1:8089:8080"
+    volumes:
+      - ./dev/wiremock:/home/wiremock:ro
