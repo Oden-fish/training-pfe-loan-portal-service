@@ -1,0 +1,8 @@
+# 動作確認用のリクエスト。VS Code で開き、各リクエストの上の「Send Request」をクリックする(REST Client の拡張機能)。
+# 先に make deps-up と make run を実行しておく。
+
+### ポータル自身の Hello World(Route Handler)
+GET http://localhost:3000/api/hello
+
+### バックエンドの模擬(WireMock)
+GET http://localhost:8089/loan-application/hello

@@ -1,0 +1,10 @@
+.git
+.devcontainer
+.next
+node_modules
+coverage
+dev
+api
+*.md
+Makefile
+compose.yaml
