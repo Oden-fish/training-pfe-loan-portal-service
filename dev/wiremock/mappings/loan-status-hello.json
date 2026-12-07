@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/loan-status/hello"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "service": "loan-status-service (WireMock)",
+      "message": "Hello, World",
+      "count": 1,
+      "lastEvent": {
+        "id": "hello-0001",
+        "message": "Hello, WireMock"
+      }
+    }
+  }
+}

@@ -58,6 +58,7 @@ make build   # 本番用のビルド(next build)
 |---|---|
 | `src/components/Greeting.test.tsx` | コンポーネントの表示(jsdom の環境で動かす) |
 | `src/app/api/hello/route.test.ts` | Route Handler(`GET /api/hello`)の応答 |
+| `src/app/api/hello/events/route.test.ts` | Route Handler(`POST /api/hello/events`)。イベントの送信の結果に応じて画面に戻ること |
 | `src/lib/backend.test.ts` | バックエンドの呼び出し。`fetch` を差し替えて、成功・エラー・接続できない場合を確認する |
 
 ### 3. ローカルで起動して画面を見る
@@ -77,7 +78,7 @@ curl -s http://localhost:8089/loan-application/hello   # WireMock が返す、lo
 # {"service":"loan-application-service (WireMock)","message":"Hello, World"}
 ```
 
-画面(`http://localhost:3000/`)は PC のブラウザで開きます(下の「PC のブラウザで開く」を参照)。「Hello, World」の見出しと、「loan-application-service の応答」に WireMock の応答が表示されます。`make deps-down` で WireMock を止めてから再読み込みすると、「接続できません」と表示されます。
+画面(`http://localhost:3000/`)は PC のブラウザで開きます(下の「PC のブラウザで開く」を参照)。「Hello, World」の見出しと、3 つのバックエンドの応答(WireMock の模擬)が表示されます。「送信」を押すと、loan-application-service にイベントの送信を依頼し、「送信しました」と表示されます(WireMock は決まった応答を返すだけなので、最後に受け取ったイベントの表示は変わりません)。`make deps-down` で WireMock を止めてから再読み込みすると、「接続できません」と表示されます。
 
 バックエンドの応答は `dev/wiremock/mappings/` のスタブで決まります。WireMock は 1 つで 3 サービスを模擬し、パスの先頭(`/loan-application/...` など)でサービスを分けます。
 
@@ -141,6 +142,8 @@ Makefile                共通のターゲット(CI も同じターゲットを�
 | 設定 | 既定値 | 上書きする環境変数 |
 |---|---|---|
 | loan-application-service の URL | `http://localhost:8089/loan-application`(WireMock) | `LOAN_APPLICATION_API_URL` |
+| loan-status-service の URL | `http://localhost:8089/loan-status`(WireMock) | `LOAN_STATUS_API_URL` |
+| loan-notification-service の URL | `http://localhost:8089/loan-notification`(WireMock) | `LOAN_NOTIFICATION_API_URL` |
 | ポート(イメージで起動したとき) | `3000` | `PORT` |
 
 ## バージョン
