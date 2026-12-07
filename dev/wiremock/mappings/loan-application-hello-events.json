@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/loan-application/hello/events"
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": "hello-0001",
+      "type": "loan.hello.v1",
+      "message": "Hello, WireMock"
+    }
+  }
+}

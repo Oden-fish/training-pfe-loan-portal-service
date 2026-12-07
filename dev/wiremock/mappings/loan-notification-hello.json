@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/loan-notification/hello"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "service": "loan-notification-service (WireMock)",
+      "message": "Hello, World"
+    }
+  }
+}
