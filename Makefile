@@ -9,6 +9,11 @@ APP_NAME := loan-portal-service
 # イメージの push 先(例: docker.io/<namespace>)。空のときは push せず、ローカルの Docker にだけ作る
 REGISTRY ?=
 IMAGE_TAG ?= sha-$(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
+# タグ v1.2.3 を付けたコミットでは 1.2.3。make release-image で、このコミットのイメージ(IMAGE_TAG)に追加するタグ
+RELEASE_TAG := $(patsubst v%,%,$(shell git describe --tags --exact-match --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null))
+# crane(イメージにタグを追加する)。バージョンは training-pfe-workshop の versions.env に合わせる
+CRANE_VERSION := v0.22.1
+CRANE := $(CURDIR)/bin/crane-$(CRANE_VERSION)
 IMAGE ?= $(if $(REGISTRY),$(REGISTRY)/)$(APP_NAME):$(IMAGE_TAG)
 # versions.env の NODE_VERSION(イメージのベース)
 NODE_VERSION := 26.14.0
@@ -55,6 +60,18 @@ image: ## コンテナイメージを作る(Dockerfile)。REGISTRY を指定す�
 	docker buildx build --build-arg NODE_VERSION=$(NODE_VERSION) -t $(IMAGE) \
 	  $(if $(strip $(REGISTRY)),--push,--load) .
 
+##@ リリース
+
+.PHONY: release-image
+release-image: $(CRANE) ## このコミットのイメージ(sha-<短い SHA>)にバージョンのタグを追加する。作り直さない(タグ v1.2.3 のコミットで、REGISTRY を指定する)
+	@test -n "$(REGISTRY)" || { echo "REGISTRY=<push 先>(例: docker.io/<namespace>)を指定してください" >&2; exit 1; }
+	@test -n "$(RELEASE_TAG)" || { echo "タグ v<x.y.z> を付けたコミットで実行してください" >&2; exit 1; }
+	$(CRANE) tag $(REGISTRY)/$(APP_NAME):$(IMAGE_TAG) $(RELEASE_TAG)
+
+.PHONY: print-version
+print-version: ## このコミットのイメージのタグを表示する(タグ v1.2.3 のコミットでは 1.2.3)。CI が環境の更新に使う
+	@echo $(or $(RELEASE_TAG),$(IMAGE_TAG))
+
 .PHONY: clean
 clean: ## ビルドの成果物と依存パッケージを消す
 	rm -rf .next node_modules coverage
@@ -76,3 +93,10 @@ deps-ps: ## 依存サービスの状態を表示する
 .PHONY: deps-logs
 deps-logs: ## 依存サービスのログを表示する(Ctrl+C で終了)
 	$(COMPOSE) logs -f
+
+$(CRANE):
+	mkdir -p $(dir $@)
+	arch=$$(uname -m | sed -e 's/aarch64/arm64/'); \
+	  curl -fsSL "https://github.com/google/go-containerregistry/releases/download/$(CRANE_VERSION)/go-containerregistry_$$(uname -s)_$$arch.tar.gz" \
+	  | tar -xz -C $(dir $@) crane
+	mv $(dir $@)crane $@

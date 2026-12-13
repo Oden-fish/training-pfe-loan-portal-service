@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # next dev / next build が作る型定義
 next-env.d.ts
+
+# make が入れる道具(crane)
+/bin/

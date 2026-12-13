@@ -119,6 +119,7 @@ Dev Container の中で起動したアプリ(3000)と WireMock(8089)は、VS Cod
 | `make lint` / `make fmt` | ESLint と型のチェック / ESLint で自動で直せる指摘を直す |
 | `make run` | アプリを開発モードで起動する(`next dev`) |
 | `make image` | コンテナイメージを作る(`docker buildx build`)。`REGISTRY` を指定すると push する |
+| `make release-image` / `make print-version` | タグ `v1.2.3` のコミットで、このコミットのイメージ(`sha-<短い SHA>`)に `1.2.3` のタグを追加する(作り直さない)/ このコミットのイメージのタグを表示する。どちらも CI が使う(`training-pfe-workshop` の Ch4-4) |
 | `make clean` | `.next` と `node_modules` を消す |
 | `make deps-up` / `make deps-down` | 依存サービス(`compose.yaml`)の起動と停止 |
 | `make deps-ps` / `make deps-logs` | 依存サービスの状態とログ |
