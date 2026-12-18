@@ -53,7 +53,7 @@ fmt: install ## 自動で直せる指摘を直す(eslint --fix)
 
 .PHONY: run
 run: install ## アプリを開発モードで起動する(http://localhost:3000、ホットリロードあり)
-	npm run dev
+	FLAGD_HOST=localhost npm run dev
 
 .PHONY: image
 image: ## コンテナイメージを作る(Dockerfile)。REGISTRY を指定すると push する

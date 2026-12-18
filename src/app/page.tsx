@@ -1,5 +1,6 @@
 import { Greeting } from "@/components/Greeting";
 import { backendNames, fetchHello } from "@/lib/backend";
+import { getFlags } from "@/lib/flags";
 
 // リクエストのたびにバックエンドを呼ぶ(ビルドのときには呼ばない)
 export const dynamic = "force-dynamic";
@@ -8,9 +9,10 @@ export default async function Home({
   searchParams,
 }: Readonly<{ searchParams: Promise<{ sent?: string }> }>) {
   const { sent } = await searchParams;
-  const backends = await Promise.all(
-    backendNames.map(async (name) => ({ name, hello: await fetchHello(name) })),
-  );
+  const [backends, flags] = await Promise.all([
+    Promise.all(backendNames.map(async (name) => ({ name, hello: await fetchHello(name) }))),
+    getFlags(),
+  ]);
   const lastEvent = backends.find(({ name }) => name === "loan-status-service")?.hello?.lastEvent;
 
   return (
@@ -29,18 +31,39 @@ export default async function Home({
       </section>
 
       <section>
-        <h2>イベントの送信(Kafka)</h2>
-        <form action="/api/hello/events" method="post">
-          <input name="message" aria-label="メッセージ" defaultValue="Hello, Kafka" required />
-          <button type="submit">送信</button>
-        </form>
+        <h2>イベントの送信</h2>
+        {flags.applicationsOpen ? (
+          <form action="/api/hello/events" method="post">
+            <input name="message" aria-label="メッセージ" defaultValue="Hello, Kafka" required />
+            <button type="submit">送信</button>
+          </form>
+        ) : (
+          <p>受付を停止しています。</p>
+        )}
         {sent === "true" && <p>送信しました。少し待ってから再読み込みしてください。</p>}
         {sent === "false" && <p>送信できませんでした。</p>}
+        {sent === "closed" && <p>受付を停止しているため、送信しませんでした。</p>}
         <p>
           loan-status-service が最後に受け取ったイベント:{" "}
           {lastEvent ? `${lastEvent.message}(${lastEvent.id})` : "なし"}
         </p>
       </section>
+
+      {flags.debugEnabled && (
+        <section>
+          <h2>デバッグ</h2>
+          <p>機能フラグ(OpenFeature)の値:</p>
+          <ul>
+            {Object.entries(flags).map(([name, value]) => (
+              <li key={name}>
+                {name}: {String(value)}
+              </li>
+            ))}
+          </ul>
+          <p>バックエンドの応答(JSON):</p>
+          <pre>{JSON.stringify(backends, null, 2)}</pre>
+        </section>
+      )}
     </main>
   );
 }

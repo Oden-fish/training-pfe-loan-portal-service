@@ -8,7 +8,7 @@
 |---|---|
 | 言語 | TypeScript、Next.js 16(App Router、Node.js 26) |
 | アプリのポート | 3000 |
-| 依存サービス | バックエンド 3 サービスの API。開発中は WireMock で模擬する |
+| 依存サービス | バックエンド 3 サービスの API。開発中は WireMock で模擬する。flagd(機能フラグ) |
 | テスト | Vitest、Testing Library |
 
 ## 開発環境
@@ -58,13 +58,14 @@ make build   # 本番用のビルド(next build)
 |---|---|
 | `src/components/Greeting.test.tsx` | コンポーネントの表示(jsdom の環境で動かす) |
 | `src/app/api/hello/route.test.ts` | Route Handler(`GET /api/hello`)の応答 |
-| `src/app/api/hello/events/route.test.ts` | Route Handler(`POST /api/hello/events`)。イベントの送信の結果に応じて画面に戻ること |
+| `src/app/api/hello/events/route.test.ts` | Route Handler(`POST /api/hello/events`)。イベントの送信の結果に応じて画面に戻ること。受付を止めているとき(`applicationsOpen` が `false`)は送らないこと |
+| `src/lib/flags.test.ts` | 機能フラグの評価。flagd の代わりに OpenFeature のメモリ上のプロバイダーを使う |
 | `src/lib/backend.test.ts` | バックエンドの呼び出し。`fetch` を差し替えて、成功・エラー・接続できない場合を確認する |
 
 ### 3. ローカルで起動して画面を見る
 
 ```bash
-make deps-up   # WireMock(バックエンドの模擬)を起動する
+make deps-up   # WireMock(バックエンドの模擬)と flagd(機能フラグ)を起動する
 make run       # http://localhost:3000 で起動する(ソースを保存すると自動で反映される)
 ```
 
@@ -79,6 +80,8 @@ curl -s http://localhost:8089/loan-application/hello   # WireMock が返す、lo
 ```
 
 画面(`http://localhost:3000/`)は PC のブラウザで開きます(下の「PC のブラウザで開く」を参照)。「Hello, World」の見出しと、3 つのバックエンドの応答(WireMock の模擬)が表示されます。「送信」を押すと、loan-application-service にイベントの送信を依頼し、「送信しました」と表示されます(WireMock は決まった応答を返すだけなので、最後に受け取ったイベントの表示は変わりません)。`make deps-down` で WireMock を止めてから再読み込みすると、「接続できません」と表示されます。
+
+機能フラグ(OpenFeature)も試せます。`dev/flags/flags.json` の `debugEnabled` の `defaultVariant` を `enabled` にして保存してから再読み込みすると、画面の下に「デバッグ」(フラグの値とバックエンドの応答)が出ます。`applicationsOpen` を `disabled` にすると、送信のフォームの代わりに「受付を停止しています」と出ます。アプリと flagd の再起動は要りません。
 
 バックエンドの応答は `dev/wiremock/mappings/` のスタブで決まります。WireMock は 1 つで 3 サービスを模擬し、パスの先頭(`/loan-application/...` など)でサービスを分けます。
 
@@ -129,10 +132,11 @@ Dev Container の中で起動したアプリ(3000)と WireMock(8089)は、VS Cod
 ```
 .devcontainer/          Dev Container の定義と、初回に実行するスクリプト
 api/                    動作確認用の .http ファイル
+dev/flags/              flagd のフラグの定義(ローカル用)
 dev/wiremock/mappings/  WireMock のスタブ(バックエンドの API の模擬)
 src/app/                画面(App Router)と Route Handler
 src/components/         画面の部品
-src/lib/                バックエンドの呼び出し(BFF)
+src/lib/                バックエンドの呼び出し(BFF)と機能フラグ(OpenFeature)
 compose.yaml            ローカルの依存サービス
 Dockerfile              コンテナイメージ(output: "standalone" の成果物だけを載せる)
 Makefile                共通のターゲット(CI も同じターゲットを呼ぶ)
@@ -146,6 +150,16 @@ Makefile                共通のターゲット(CI も同じターゲットを�
 | loan-status-service の URL | `http://localhost:8089/loan-status`(WireMock) | `LOAN_STATUS_API_URL` |
 | loan-notification-service の URL | `http://localhost:8089/loan-notification`(WireMock) | `LOAN_NOTIFICATION_API_URL` |
 | ポート(イメージで起動したとき) | `3000` | `PORT` |
+| flagd の接続先 | 無し(フラグはすべて既定値)。`make run` は `localhost` を指定する | `FLAGD_HOST` / `FLAGD_PORT`(既定 8013) |
+
+機能フラグ:
+
+| フラグ | 既定値 | 内容 |
+|---|---|---|
+| `applicationsOpen` | `true` | `false` のときは、送信のフォームを出さず、`POST /api/hello/events` でも送らない |
+| `debugEnabled` | `false` | `true` のときは、画面にデバッグ用の情報(フラグの値、バックエンドの応答)を出す |
+
+ポータルは Dapr を使いません(バックエンドを HTTP で呼ぶだけ)。
 
 ## バージョン
 
@@ -157,7 +171,7 @@ Makefile                共通のターゲット(CI も同じターゲットを�
 | Node.js(イメージのベース) | `Makefile` の `NODE_VERSION`(Dockerfile に渡す) |
 | Node.js の Dev Container のイメージ、kubectl、Helm、GitHub CLI | `.devcontainer/devcontainer.json` |
 | kind | `.devcontainer/post-create.sh` |
-| WireMock | `compose.yaml` |
+| WireMock、flagd | `compose.yaml` |
 
 ESLint 10 は、Next.js の設定(`eslint-config-next`)が使う一部のプラグインの対応範囲より新しいため、`npm install` で `ERESOLVE overriding peer dependency` の警告が出ます。create-next-app のひな形と同じ組み合わせで、動作には影響しません。
 
