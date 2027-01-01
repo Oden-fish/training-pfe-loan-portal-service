@@ -4,5 +4,8 @@
 ### ポータル自身の Hello World(Route Handler)
 GET http://localhost:3000/api/hello
 
+### 3 つのバックエンドに接続できるか(カナリアリリースの自動の判定で使う)
+GET http://localhost:3000/api/backends
+
 ### バックエンドの模擬(WireMock)
 GET http://localhost:8089/loan-application/hello

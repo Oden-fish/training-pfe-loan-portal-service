@@ -1,6 +1,7 @@
 import { Greeting } from "@/components/Greeting";
 import { backendNames, fetchHello } from "@/lib/backend";
 import { getFlags } from "@/lib/flags";
+import { appVersion } from "@/lib/version";
 
 // リクエストのたびにバックエンドを呼ぶ(ビルドのときには呼ばない)
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default async function Home({
 
   return (
     <main>
-      <Greeting service="loan-portal-service" />
+      <Greeting service="loan-portal-service" version={appVersion()} />
 
       <section>
         <h2>バックエンドの応答</h2>
