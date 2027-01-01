@@ -58,6 +58,7 @@ make build   # 本番用のビルド(next build)
 |---|---|
 | `src/components/Greeting.test.tsx` | コンポーネントの表示(jsdom の環境で動かす) |
 | `src/app/api/hello/route.test.ts` | Route Handler(`GET /api/hello`)の応答 |
+| `src/app/api/backends/route.test.ts` | Route Handler(`GET /api/backends`)。接続できないバックエンドがあるときに `ok` が `false` になること |
 | `src/app/api/hello/events/route.test.ts` | Route Handler(`POST /api/hello/events`)。イベントの送信の結果に応じて画面に戻ること。受付を止めているとき(`applicationsOpen` が `false`)は送らないこと |
 | `src/lib/flags.test.ts` | 機能フラグの評価。flagd の代わりに OpenFeature のメモリ上のプロバイダーを使う |
 | `src/lib/backend.test.ts` | バックエンドの呼び出し。`fetch` を差し替えて、成功・エラー・接続できない場合を確認する |
@@ -73,7 +74,10 @@ make run       # http://localhost:3000 で起動する(ソースを保存する�
 
 ```bash
 curl -s http://localhost:3000/api/hello
-# {"service":"loan-portal-service","message":"Hello, World"}
+# {"service":"loan-portal-service","message":"Hello, World","version":"dev"}
+
+curl -s http://localhost:3000/api/backends             # 3 つのバックエンドに接続できるか
+# {"ok":true,"backends":{"loan-application-service":true,...}}
 
 curl -s http://localhost:8089/loan-application/hello   # WireMock が返す、loan-application-service の模擬の応答
 # {"service":"loan-application-service (WireMock)","message":"Hello, World"}
@@ -151,6 +155,9 @@ Makefile                共通のターゲット(CI も同じターゲットを�
 | loan-notification-service の URL | `http://localhost:8089/loan-notification`(WireMock) | `LOAN_NOTIFICATION_API_URL` |
 | ポート(イメージで起動したとき) | `3000` | `PORT` |
 | flagd の接続先 | 無し(フラグはすべて既定値)。`make run` は `localhost` を指定する | `FLAGD_HOST` / `FLAGD_PORT`(既定 8013) |
+| 画面と `GET /api/hello` に出すバージョン | `dev` | `APP_VERSION`(chart がイメージのタグを入れる) |
+
+バージョンは、イメージに埋め込まずに環境変数で受け取ります。リリースではイメージを作り直さずにタグだけを足すので(`training-pfe-workshop` の Ch4-4)、埋め込むとタグと表示が合わなくなるためです。
 
 機能フラグ:
 
@@ -160,6 +167,8 @@ Makefile                共通のターゲット(CI も同じターゲットを�
 | `debugEnabled` | `false` | `true` のときは、画面にデバッグ用の情報(フラグの値、バックエンドの応答)を出す |
 
 ポータルは Dapr を使いません(バックエンドを HTTP で呼ぶだけ)。
+
+`GET /api/backends` は、カナリアリリースと Blue/Green の自動の判定(Argo Rollouts。`training-pfe-workshop` の Ch8)が、新しいバージョンの Pod に対して呼びます。Pod のヘルスチェックには使いません(バックエンドが止まったときに、ポータルまで再起動させないため)。
 
 ## バージョン
 
