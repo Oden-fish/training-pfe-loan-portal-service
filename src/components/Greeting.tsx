@@ -10,6 +10,7 @@ export function Greeting({ service, version }: GreetingProps) {
       <p>2026/12/13 追記</p>
       <p>2027/01/02: Canary Test</p>
       <p>2027/01/02: BlueGreen Test</p>
+      <p>2027/01/02: DORA Metrics</p>
       <p>{service}</p>
       <p>バージョン: {version}</p>
     </header>
