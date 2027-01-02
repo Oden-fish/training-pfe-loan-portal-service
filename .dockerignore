@@ -8,3 +8,5 @@ api
 *.md
 Makefile
 compose.yaml
+bin
+sonar-project.properties
