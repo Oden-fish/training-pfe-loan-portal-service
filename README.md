@@ -10,6 +10,7 @@
 | アプリのポート | 3000 |
 | 依存サービス | バックエンド 3 サービスの API。開発中は WireMock で模擬する。flagd(機能フラグ) |
 | テスト | Vitest、Testing Library |
+| カタログ(Backstage) | `catalog-info.yaml`(サービスの情報と、呼んでいる API) |
 
 ## 開発環境
 

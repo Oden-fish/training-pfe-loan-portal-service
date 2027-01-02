@@ -1,0 +1,21 @@
+# Backstage のカタログに載せる情報。Backstage が main のこのファイルを定期的に読む
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: loan-portal-service
+  title: 申込ポータル
+  description: 申込者と審査担当者が使う画面
+  tags: [typescript, nextjs]
+  links:
+    - url: http://dev.localhost:8080/
+      title: dev 環境
+spec:
+  type: website
+  lifecycle: experimental
+  owner: team-app
+  system: loan-screening
+  # このサービスが呼ぶ API。提供する側は、それぞれのサービスの catalog-info.yaml に書いてある
+  consumesApis:
+    - loan-application-api
+    - loan-status-api
+    - loan-notification-api
